@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Snapitty · Desktop Redesign Spec</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    /* Snapitty tokens mirrored for the spec page itself */
+    --bg-0: #0E1520;
+    --bg-1: #131B2A;
+    --bg-2: #1A2435;
+    --surface: #1F2A3D;
+    --surface-2: #24314A;
+    --border: #2A3752;
+    --border-subtle: #1F2A40;
+    --border-focus: #4C8DFF;
+    --text: #E6ECF5;
+    --text-2: #A7B3C7;
+    --text-muted: #6E7B93;
+    --accent: #4C8DFF;
+    --accent-2: #2FD4C1;
+    --pass: #3DD17F;
+    --fail: #F2556A;
+    --active: #4C8DFF;
+    --pending: #6E7B93;
+    --paused: #F2B23C;
+    --blocked: #B58BFF;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg-0);
+    color: var(--text); font-family: var(--sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+
+  .page { max-width: 1360px; margin: 0 auto; padding: 56px 48px 120px; }
+
+  /* Header */
+  .masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding-bottom: 28px; border-bottom: 1px solid var(--border-subtle); }
+  .masthead .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .masthead h1 { font-size: 44px; letter-spacing: -0.025em; margin: 8px 0 6px; font-weight: 600; }
+  .masthead .lede { color: var(--text-2); font-size: 15px; max-width: 60ch; line-height: 1.55; text-wrap: pretty; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: flex-end; max-width: 420px; }
+  .toc a {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-2);
+    padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px;
+    text-decoration: none;
+  }
+  .toc a:hover { color: var(--text); border-color: var(--border-focus); }
+
+  section { margin-top: 72px; scroll-margin-top: 24px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+  .sec-num {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    background: rgba(76,141,255,0.1); padding: 3px 9px; border-radius: 6px;
+    border: 1px solid rgba(76,141,255,0.28);
+  }
+  h2 { font-size: 26px; letter-spacing: -0.018em; margin: 0; font-weight: 600; }
+  .sec-sub { color: var(--text-2); font-size: 14px; margin-top: 4px; max-width: 70ch; }
+
+  /* ─ Tokens: color swatches ─ */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .swatch {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .swatch .chip { height: 72px; }
+  .swatch .meta { padding: 10px 12px 12px; }
+  .swatch .name { font-size: 12.5px; font-weight: 500; }
+  .swatch .hex { font-family: var(--mono); font-size: 11px; color: var(--text-2); margin-top: 2px; letter-spacing: 0.02em; }
+  .swatch .usage { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+  .group-label {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--text-muted); margin: 24px 0 10px;
+  }
+
+  /* ─ Type scale ─ */
+  .type-row {
+    display: grid; grid-template-columns: 120px 80px 80px 1fr;
+    gap: 20px; align-items: baseline; padding: 16px 0;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .type-row .label, .type-row .size, .type-row .weight {
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-2); letter-spacing: 0.02em;
+  }
+  .type-row .sample { color: var(--text); }
+
+  /* ─ Spacing ─ */
+  .spacing-row { display: flex; align-items: center; gap: 18px; padding: 10px 0; }
+  .spacing-row .bar { height: 14px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%); border-radius: 3px; }
+  .spacing-row .name { font-family: var(--mono); font-size: 12px; color: var(--text-2); width: 100px; }
+  .spacing-row .px { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); width: 60px; }
+
+  .radii { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radius-tile {
+    width: 140px; padding: 14px; background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .radius-tile .preview { height: 60px; background: linear-gradient(135deg, #2E3D5C, #1A2435); border: 1px solid var(--border); }
+  .radius-tile .name { font-family: var(--mono); font-size: 11px; color: var(--text-2); }
+  .radius-tile .px { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+
+  /* ─ Mock windows ─ */
+  .mock-wrap { background: linear-gradient(180deg, #070B13 0%, #0B1220 100%); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 28px; }
+  .mock-wrap .caption {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px;
+  }
+
+  .winchrome {
+    background: var(--bg-1); border-radius: 8px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.04) inset;
+    overflow: hidden; border: 1px solid var(--border-subtle);
+    font-family: var(--sans);
+  }
+  .titlebar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 34px; padding: 0 0 0 12px;
+    background: var(--bg-1); color: var(--text-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .titlebar .left { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .titlebar .logo {
+    width: 16px; height: 16px; border-radius: 4px;
+    background: linear-gradient(145deg, #14407A, #081D3F);
+    position: relative;
+  }
+  .titlebar .logo::before { content: ""; position: absolute; inset: 4px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6EE7DE 0%, #21C7B8 60%, #0F8F86 100%); }
+  .titlebar .wincontrols { display: flex; height: 100%; }
+  .titlebar .wincontrols div {
+    width: 46px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-2); font-family: var(--mono); font-size: 12px;
+  }
+  .titlebar .wincontrols div.close:hover { background: #C42B1C; color: #fff; }
+  .titlebar .wincontrols div:not(.close):hover { background: rgba(255,255,255,0.06); }
+
+  /* Main window body */
+  .mw { display: grid; grid-template-columns: 320px 1fr; height: 560px; }
+  .mw .left { background: var(--bg-1); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; }
+  .mw .right { background: var(--bg-0); display: flex; flex-direction: column; }
+
+  .run-header { padding: 16px 18px 14px; border-bottom: 1px solid var(--border-subtle); }
+  .run-header .run-title {
+    display: flex; align-items: center; gap: 8px; font-size: 14px;
+    font-weight: 600; color: var(--text); letter-spacing: -0.01em;
+  }
+  .run-header .run-id {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    background: rgba(76,141,255,0.12); border: 1px solid rgba(76,141,255,0.28);
+    padding: 1px 6px; border-radius: 4px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 9px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-2); cursor: text;
+  }
+  .chip.editable:hover { border-color: var(--border-focus); background: var(--surface-2); color: var(--text); }
+  .chip .k { color: var(--text-muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .chip .v { color: var(--text); font-weight: 500; }
+  .chip.empty .v { color: var(--text-muted); font-style: italic; font-weight: 400; }
+
+  .pane-label {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px 8px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .pane-label .count { background: var(--surface); padding: 1px 7px; border-radius: 10px;
+    color: var(--text-2); border: 1px solid var(--border); font-size: 10px; }
+
+  /* Case list */
+  .case-list { flex: 1; overflow: auto; padding: 2px 10px 10px; }
+  .case {
+    display: grid; grid-template-columns: 3px 28px 1fr auto;
+    gap: 10px; align-items: center;
+    padding: 9px 10px 9px 0; margin: 2px 0;
+    background: var(--surface); border: 1px solid var(--border-subtle);
+    border-radius: 8px; cursor: pointer;
+    transition: background 120ms, border-color 120ms;
+  }
+  .case:hover { background: var(--surface-2); }
+  .case .accent { align-self: stretch; border-radius: 3px; margin-left: 6px; }
+  .case .id { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-align: right; }
+  .case .name { font-size: 12.5px; color: var(--text); font-weight: 500; letter-spacing: -0.005em; }
+  .case .sub { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; font-family: var(--mono); letter-spacing: 0.03em; text-transform: uppercase; }
+  .case .badge {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 4px; margin-right: 10px;
+  }
+
+  /* Status variants */
+  .case.active { background: linear-gradient(90deg, rgba(76,141,255,0.18), rgba(76,141,255,0.04)); border-color: rgba(76,141,255,0.45); }
+  .case.active .accent { background: var(--active); box-shadow: 0 0 10px rgba(76,141,255,0.6); }
+  .case.active .badge { background: rgba(76,141,255,0.2); color: var(--active); }
+  .case.pending .accent { background: var(--pending); opacity: 0.45; }
+  .case.pending .badge { background: rgba(110,123,147,0.18); color: var(--pending); }
+  .case.pass .accent { background: var(--pass); }
+  .case.pass .badge { background: rgba(61,209,127,0.14); color: var(--pass); }
+  .case.fail .accent { background: var(--fail); }
+  .case.fail .badge { background: rgba(242,85,106,0.16); color: var(--fail); }
+  .case.skip .accent { background: var(--text-muted); opacity: 0.35; }
+  .case.skip .badge { background: rgba(110,123,147,0.15); color: var(--text-2); }
+  .case.skip .name { color: var(--text-2); text-decoration: line-through; text-decoration-color: rgba(167,179,199,0.35); }
+  .case.blocked .accent { background: var(--blocked); }
+  .case.blocked .badge { background: rgba(181,139,255,0.14); color: var(--blocked); }
+  .case.paused .accent { background: var(--paused); }
+  .case.paused .badge { background: rgba(242,178,60,0.14); color: var(--paused); }
+
+  /* Right pane */
+  .tc-header { padding: 16px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 14px; }
+  .tc-header .tc-id { font-family: var(--mono); font-size: 11.5px; color: var(--accent); background: rgba(76,141,255,0.12); border: 1px solid rgba(76,141,255,0.3); padding: 2px 8px; border-radius: 5px; }
+  .tc-header .tc-name { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; flex: 1; }
+  .tc-header .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(76,141,255,0.15); color: var(--active); border: 1px solid rgba(76,141,255,0.35); }
+  .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--active); box-shadow: 0 0 0 0 rgba(76,141,255,0.6); animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(76,141,255,0.55); } 70% { box-shadow: 0 0 0 8px rgba(76,141,255,0); } 100% { box-shadow: 0 0 0 0 rgba(76,141,255,0); } }
+
+  .toolbar { display: flex; gap: 8px; padding: 12px 22px; border-bottom: 1px solid var(--border-subtle); align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 7px; font-size: 12.5px;
+    font-weight: 500; font-family: var(--sans);
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-focus); }
+  .btn .sym { font-size: 14px; line-height: 1; }
+  .btn.primary { background: var(--accent); color: white; border-color: transparent; }
+  .btn.primary:hover { background: #6EA3FF; }
+  .btn.success { background: transparent; color: var(--pass); border-color: rgba(61,209,127,0.4); }
+  .btn.success:hover { background: rgba(61,209,127,0.1); }
+  .btn.danger { background: transparent; color: var(--fail); border-color: rgba(242,85,106,0.4); }
+  .btn.danger:hover { background: rgba(242,85,106,0.1); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+  .btn.ghost:hover { background: var(--surface); color: var(--text); }
+  .btn .kbd { font-family: var(--mono); font-size: 10px; color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; margin-left: 4px; }
+
+  .steps-area { flex: 1; overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-0); }
+  .step {
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: flex-start;
+    padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+  }
+  .step .num { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); letter-spacing: 0.05em; padding-top: 2px; }
+  .step .title { font-size: 13px; color: var(--text); font-weight: 500; }
+  .step .note { font-size: 11.5px; color: var(--text-2); margin-top: 3px; line-height: 1.5; }
+  .step .thumbs { display: flex; gap: 6px; margin-top: 8px; }
+  .step .thumb { width: 60px; height: 38px; border-radius: 4px; background: repeating-linear-gradient(45deg, #2A3752 0 6px, #24314A 6px 12px); border: 1px solid var(--border); }
+  .step .meta { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); text-align: right; white-space: nowrap; }
+  .step.current { border-color: rgba(76,141,255,0.45); background: linear-gradient(180deg, rgba(76,141,255,0.08), var(--surface) 60%); }
+
+  /* Footer bar */
+  .footer-bar { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border-subtle); background: var(--bg-1); }
+  .footer-bar .btn { flex: 1; justify-content: center; }
+
+  /* Floating widget */
+  .float-stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .float-cell { background: var(--bg-1); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .float-cell .state { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+
+  .floatwidget {
+    width: 168px; border-radius: 14px;
+    background: rgba(14, 21, 32, 0.88);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    font-family: var(--sans);
+  }
+  .floatwidget.active { border-color: rgba(76,141,255,0.4); box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(76,141,255,0.15), 0 0 24px rgba(76,141,255,0.18); }
+  .floatwidget.paused { border-color: rgba(242,178,60,0.4); box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(242,178,60,0.15), 0 0 18px rgba(242,178,60,0.15); }
+
+  .fw-top { display: flex; gap: 6px; }
+  .fw-cap {
+    flex: 1; height: 40px; border-radius: 9px;
+    background: linear-gradient(180deg, #2B3A55, #1D2941);
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .fw-cap:hover { background: linear-gradient(180deg, #324263, #212F4B); }
+  .fw-cap .dot { width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #6EE7DE 0%, #21C7B8 60%, #0F8F86 100%);
+    box-shadow: 0 0 8px rgba(47,212,193,0.5); }
+  .fw-crop { width: 36px; height: 40px; border-radius: 9px; background: #1D2941; border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: var(--text-2); cursor: pointer; font-size: 13px; }
+  .fw-crop:hover { background: #263456; color: var(--text); }
+
+  .fw-row { display: flex; gap: 6px; }
+  .fw-mini {
+    flex: 1; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .fw-pause { background: rgba(242,178,60,0.14); color: var(--paused); border-color: rgba(242,178,60,0.3); }
+  .fw-stop { background: rgba(242,85,106,0.14); color: var(--fail); border-color: rgba(242,85,106,0.3); }
+  .fw-finish { background: rgba(61,209,127,0.14); color: var(--pass); border-color: rgba(61,209,127,0.3); }
+  .fw-pause:hover { background: rgba(242,178,60,0.22); }
+  .fw-stop:hover { background: rgba(242,85,106,0.22); }
+  .fw-finish:hover { background: rgba(61,209,127,0.22); }
+
+  .fw-context {
+    font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+    letter-spacing: 0.05em; text-align: center; padding: 2px 4px 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fw-context b { color: var(--text-2); font-weight: 500; }
+
+  /* Context menu */
+  .ctxmenu {
+    width: 260px; background: rgba(14,21,32,0.95); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+    padding: 6px; box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+  }
+  .ctxmenu .item { padding: 7px 12px; border-radius: 6px; font-size: 12.5px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+  .ctxmenu .item:hover { background: var(--accent); color: white; }
+  .ctxmenu .sep { height: 1px; background: rgba(255,255,255,0.08); margin: 6px 2px; }
+  .ctxmenu .kbd { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+  .ctxmenu .item:hover .kbd { color: rgba(255,255,255,0.8); }
+
+  /* Dialog mock */
+  .dialog {
+    width: 460px; background: var(--bg-1); border-radius: 12px; border: 1px solid var(--border-subtle);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.6); overflow: hidden;
+  }
+  .dialog .dhead { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+  .dialog .dtitle { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dialog .body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .dialog .x { color: var(--text-muted); font-family: var(--mono); cursor: pointer; }
+  .dialog .footer { padding: 14px 20px; border-top: 1px solid var(--border-subtle); background: var(--bg-0); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11.5px; color: var(--text-2); letter-spacing: 0.01em; }
+  .field label .req { color: var(--fail); margin-left: 2px; }
+  .input {
+    height: 34px; border-radius: 7px;
+    background: var(--bg-0); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; padding: 0 10px;
+    font-family: var(--sans);
+    display: flex; align-items: center;
+  }
+  .input.focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(76,141,255,0.15); }
+  .input .ph { color: var(--text-muted); }
+
+  /* QSS / JSON code blocks */
+  .code {
+    background: #0A1120; border: 1px solid var(--border-subtle); border-radius: 10px;
+    padding: 18px 20px; overflow: auto; font-family: var(--mono); font-size: 12px;
+    color: #CDD7EA; line-height: 1.55; max-height: 560px;
+  }
+  .code .c { color: #6B7A99; font-style: italic; }
+  .code .s { color: #2FD4C1; }
+  .code .k { color: #F2B23C; }
+  .code .p { color: #B58BFF; }
+  .code .n { color: #F2556A; }
+
+  .code-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .code-toolbar .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+  .copy {
+    padding: 4px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer;
+  }
+  .copy:hover { border-color: var(--border-focus); color: var(--text); }
+  .copy.ok { color: var(--pass); border-color: rgba(61,209,127,0.4); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+  th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; background: var(--bg-1); }
+  td { color: var(--text-2); }
+  td .mono { font-family: var(--mono); color: var(--text); font-size: 12px; }
+  td .px { font-family: var(--mono); color: var(--accent); }
+  td .swmini { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(255,255,255,0.1); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } .mw { grid-template-columns: 1fr; } .float-stage { grid-template-columns: 1fr; } }
+
+  /* Layout change callouts */
+  .callout {
+    display: grid; grid-template-columns: 140px 1fr; gap: 14px; padding: 14px 16px;
+    background: var(--bg-1); border: 1px solid var(--border-subtle); border-radius: 10px; margin: 8px 0;
+  }
+  .callout .kind { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .callout .kind.remove { color: var(--fail); }
+  .callout .kind.add { color: var(--pass); }
+  .callout .kind.move { color: var(--paused); }
+  .callout .body { font-size: 13px; color: var(--text); line-height: 1.55; }
+  .callout .body code { font-family: var(--mono); font-size: 11.5px; background: rgba(255,255,255,0.04); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Snapitty · Desktop Redesign · PySide6</div>
+      <h1>A calmer, denser, status-driven QA workspace.</h1>
+      <p class="lede">A dark-first visual system built around one job: keep the active case and current step visible at a glance while testers capture evidence beside the app under test. Tokens, type, QSS, and per-component specs, ready to drop into <code style="font-family:var(--mono);color:var(--accent-2)">theme.qss</code>.</p>
+    </div>
+    <nav class="toc">
+      <a href="#tokens">01 Tokens</a>
+      <a href="#type">02 Type</a>
+      <a href="#space">03 Spacing</a>
+      <a href="#mainwindow">04 Main Window</a>
+      <a href="#float">05 Floating Widget</a>
+      <a href="#cases">06 Case List States</a>
+      <a href="#chips">07 Chip Editor</a>
+      <a href="#dialogs">08 Dialogs</a>
+      <a href="#qss">09 Full QSS</a>
+      <a href="#changes">10 Layout Changes</a>
+    </nav>
+  </header>
+
+  <!-- 01 · Color tokens -->
+  <section id="tokens">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Color tokens</h2></div>
+    <p class="sec-sub">Navy-based neutrals with a single bright-blue accent and a teal capture mark inherited from the app icon. Status colors are hue-separated enough to register peripherally — testers spot red/green without reading labels.</p>
+
+    <div class="group-label">Backgrounds &amp; surfaces</div>
+    <div class="swatch-grid" id="sw-bg"></div>
+
+    <div class="group-label">Borders</div>
+    <div class="swatch-grid" id="sw-border"></div>
+
+    <div class="group-label">Text</div>
+    <div class="swatch-grid" id="sw-text"></div>
+
+    <div class="group-label">Accent</div>
+    <div class="swatch-grid" id="sw-accent"></div>
+
+    <div class="group-label">Status</div>
+    <div class="swatch-grid" id="sw-status"></div>
+
+    <div style="margin-top:28px">
+      <div class="code-toolbar"><span class="lbl">tokens.json · drop into your theme loader</span><button class="copy" data-copy="json-tokens">Copy</button></div>
+      <pre class="code" id="json-tokens"></pre>
+    </div>
+  </section>
+
+  <!-- 02 · Typography -->
+  <section id="type">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Typography</h2></div>
+    <p class="sec-sub">Segoe UI Variable on Windows (system), falling back to Inter if bundled. JetBrains Mono for step numbers, chip keys, and any ID-shaped data so IDs align and digits are unmistakable.</p>
+
+    <div class="type-row"><span class="label">Window Title</span><span class="size">14 px</span><span class="weight">600</span><span class="sample" style="font-size:14px;font-weight:600;letter-spacing:-0.005em">Snapitty — TC-001 · Login happy path</span></div>
+    <div class="type-row"><span class="label">H1 / Case name</span><span class="size">18 px</span><span class="weight">600</span><span class="sample" style="font-size:18px;font-weight:600;letter-spacing:-0.015em">Login happy path</span></div>
+    <div class="type-row"><span class="label">Section header</span><span class="size">13 px</span><span class="weight">600</span><span class="sample" style="font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-2);font-family:var(--mono)">Evidence · Step 001</span></div>
+    <div class="type-row"><span class="label">Body</span><span class="size">13 px</span><span class="weight">500/400</span><span class="sample" style="font-size:13px">User types a valid PIN then taps Continue. The system should transition to the dashboard within 2 seconds.</span></div>
+    <div class="type-row"><span class="label">Label</span><span class="size">11.5 px</span><span class="weight">500</span><span class="sample" style="font-size:11.5px;color:var(--text-2)">Jira ID</span></div>
+    <div class="type-row"><span class="label">Badge</span><span class="size">10 px</span><span class="weight">500</span><span class="sample" style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--pass);font-family:var(--mono)">PASS</span></div>
+    <div class="type-row"><span class="label">Monospace</span><span class="size">11.5 px</span><span class="weight">500</span><span class="sample" style="font-family:var(--mono);font-size:11.5px;color:var(--accent)">TC-001 · Step 007 · 14:28:37</span></div>
+  </section>
+
+  <!-- 03 · Spacing + radius -->
+  <section id="space">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Spacing &amp; radius</h2></div>
+    <p class="sec-sub">Base unit is <b>4 px</b>. Every margin, padding, and gap is <code style="font-family:var(--mono)">4 × n</code>. Radii step from 4 (inputs) to 14 (dialogs / floating widget).</p>
+
+    <div class="two-col" style="align-items:start">
+      <div>
+        <div class="group-label">Spacing scale</div>
+        <div id="space-scale"></div>
+      </div>
+      <div>
+        <div class="group-label">Radius scale</div>
+        <div class="radii" id="radii"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Main window -->
+  <section id="mainwindow">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Main workspace</h2></div>
+    <p class="sec-sub">Two-pane split. Left: the run header (with editable chips) sits above the case list so tester identity stays anchored. Right: the active case occupies the full right column with a persistent toolbar and a step-wise evidence feed.</p>
+
+    <div class="mock-wrap">
+      <div class="caption">Main window · 900 × 600 min · dark theme</div>
+      <div class="winchrome">
+        <div class="titlebar">
+          <div class="left">
+            <div class="logo"></div>
+            <span>Snapitty — JIRA-184 · Login Regression</span>
+          </div>
+          <div class="wincontrols">
+            <div>—</div><div>▢</div><div class="close">✕</div>
+          </div>
+        </div>
+        <div class="mw">
+          <div class="left">
+            <div class="run-header">
+              <div class="run-title"><span class="run-id">JIRA-184</span><span>Login Regression</span></div>
+              <div class="chip-row">
+                <span class="chip editable"><span class="k">Build</span><span class="v">2026.4.3-rc2</span></span>
+                <span class="chip editable"><span class="k">Env</span><span class="v">UAT</span></span>
+                <span class="chip editable empty"><span class="k">Module</span><span class="v">click to set</span></span>
+                <span class="chip editable"><span class="k">Tester</span><span class="v">S. Kumar</span></span>
+              </div>
+            </div>
+            <div class="pane-label">Test cases <span class="count">12</span></div>
+            <div class="case-list">
+              <div class="case pass"><div class="accent"></div><div class="id">TC-01</div><div><div class="name">Launches on splash</div><div class="sub">2 steps · 00:14</div></div><div class="badge">PASS</div></div>
+              <div class="case pass"><div class="accent"></div><div class="id">TC-02</div><div><div class="name">Accepts valid PIN</div><div class="sub">4 steps · 00:41</div></div><div class="badge">PASS</div></div>
+              <div class="case fail"><div class="accent"></div><div class="id">TC-03</div><div><div class="name">Rejects malformed PIN</div><div class="sub">3 steps · bug JIRA-209</div></div><div class="badge">FAIL</div></div>
+              <div class="case active"><div class="accent"></div><div class="id">TC-04</div><div><div class="name">Handles OTP timeout gracefully</div><div class="sub">Step 007 · 02:14 elapsed</div></div><div class="badge">ACTIVE</div></div>
+              <div class="case pending"><div class="accent"></div><div class="id">TC-05</div><div><div class="name">Biometric fallback flow</div><div class="sub">Queued</div></div><div class="badge">PENDING</div></div>
+              <div class="case pending"><div class="accent"></div><div class="id">TC-06</div><div><div class="name">Session restore on reopen</div><div class="sub">Queued</div></div><div class="badge">PENDING</div></div>
+              <div class="case blocked"><div class="accent"></div><div class="id">TC-07</div><div><div class="name">SSO via corporate IdP</div><div class="sub">Blocked · waiting on staging</div></div><div class="badge">BLOCKED</div></div>
+              <div class="case skip"><div class="accent"></div><div class="id">TC-08</div><div><div class="name">Legacy PIN keypad</div><div class="sub">Out of scope this run</div></div><div class="badge">SKIP</div></div>
+              <div class="case paused"><div class="accent"></div><div class="id">TC-09</div><div><div class="name">Rate-limit lockout message</div><div class="sub">Paused · 00:52</div></div><div class="badge">PAUSED</div></div>
+            </div>
+            <div class="footer-bar">
+              <button class="btn"><span class="sym">＋</span> New Batch Run</button>
+              <button class="btn"><span class="sym">↗</span> Export…</button>
+            </div>
+          </div>
+
+          <div class="right">
+            <div class="tc-header">
+              <span class="tc-id">TC-04</span>
+              <span class="tc-name">Handles OTP timeout gracefully</span>
+              <span class="status-pill">In progress</span>
+            </div>
+            <div class="toolbar">
+              <button class="btn primary"><span class="sym">▣</span> Capture <span class="kbd">PrtSc</span></button>
+              <button class="btn"><span class="sym">⬚</span> Capture with Crop <span class="kbd">Ctrl+Shift+C</span></button>
+              <div style="flex:1"></div>
+              <button class="btn success"><span class="sym">✓</span> Pass</button>
+              <button class="btn danger"><span class="sym">✕</span> Fail</button>
+              <button class="btn ghost">↷ Skip</button>
+              <button class="btn"><span class="sym">▸</span> Next Block <span class="kbd">Ctrl+Alt+N</span></button>
+            </div>
+            <div class="steps-area">
+              <div class="step">
+                <div class="num">STEP 001</div>
+                <div>
+                  <div class="title">Launch app from desktop shortcut</div>
+                  <div class="note">Splash appeared within 1.1s, logo animation completed, no console errors.</div>
+                  <div class="thumbs"><div class="thumb"></div><div class="thumb"></div></div>
+                </div>
+                <div class="meta">2 shots<br/>14:28:37</div>
+              </div>
+              <div class="step">
+                <div class="num">STEP 002</div>
+                <div>
+                  <div class="title">Tap "Sign in"</div>
+                  <div class="note">Transitioned to credentials screen. Keyboard focus moved to email field.</div>
+                  <div class="thumbs"><div class="thumb"></div></div>
+                </div>
+                <div class="meta">1 shot<br/>14:29:04</div>
+              </div>
+              <div class="step current">
+                <div class="num">STEP 007</div>
+                <div>
+                  <div class="title">Wait 60s past OTP expiry, then submit</div>
+                  <div class="note">Expected: friendly "Code expired — send a new one" banner. Observed: generic 500 toast.</div>
+                  <div class="thumbs"><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div></div>
+                </div>
+                <div class="meta">Capturing…<br/>14:30:18</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Floating widget -->
+  <section id="float">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Floating capture widget</h2></div>
+    <p class="sec-sub">Always-on-top, frameless, draggable. Stays small enough to park in a screen corner, but large enough that the primary Capture target is a real 40-px click target. State is communicated with a subtle outer glow (accent blue / amber / none) and the right-side context menu.</p>
+
+    <div class="float-stage">
+      <div class="float-cell">
+        <div class="floatwidget">
+          <div class="fw-top">
+            <div class="fw-cap"><span class="dot"></span> Capture</div>
+            <div class="fw-crop">⌗</div>
+          </div>
+          <div class="fw-row">
+            <div class="fw-mini fw-pause">⏸ Pause</div>
+            <div class="fw-mini fw-stop">■ Stop</div>
+            <div class="fw-mini fw-finish">✓</div>
+          </div>
+          <div class="fw-context"><b>Idle</b> · choose a case to begin</div>
+        </div>
+        <div class="state">Idle</div>
+      </div>
+
+      <div class="float-cell">
+        <div class="floatwidget active">
+          <div class="fw-top">
+            <div class="fw-cap"><span class="dot"></span> Capture</div>
+            <div class="fw-crop">⌗</div>
+          </div>
+          <div class="fw-row">
+            <div class="fw-mini fw-pause">⏸ Pause</div>
+            <div class="fw-mini fw-stop">■ Stop</div>
+            <div class="fw-mini fw-finish">✓</div>
+          </div>
+          <div class="fw-context"><b>TC-04</b> · Step 007 · 02:14</div>
+        </div>
+        <div class="state">Active · capturing</div>
+      </div>
+
+      <div class="float-cell">
+        <div class="floatwidget paused">
+          <div class="fw-top">
+            <div class="fw-cap" style="opacity:0.55"><span class="dot" style="filter:grayscale(0.6)"></span> Paused</div>
+            <div class="fw-crop" style="opacity:0.5">⌗</div>
+          </div>
+          <div class="fw-row">
+            <div class="fw-mini fw-pause" style="background:rgba(242,178,60,0.28)">▶ Resume</div>
+            <div class="fw-mini fw-stop">■ Stop</div>
+            <div class="fw-mini fw-finish">✓</div>
+          </div>
+          <div class="fw-context" style="color:var(--paused)"><b>TC-04</b> · paused 00:52</div>
+        </div>
+        <div class="state">Paused</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:28px">
+      <div>
+        <div class="group-label">Pixel spec · apply directly in <code style="font-family:var(--mono)">floating_widget.py</code></div>
+        <table>
+          <thead><tr><th>Element</th><th>Size (px)</th><th>Radius</th><th>Fill / state</th></tr></thead>
+          <tbody>
+            <tr><td>Outer container</td><td class="px">168 × 112</td><td class="px">14</td><td><span class="swmini" style="background:rgba(14,21,32,0.88)"></span>#0E1520 @ 88% · border 1px rgba(255,255,255,.08)</td></tr>
+            <tr><td>Outer · <b>active</b></td><td class="px">168 × 112</td><td class="px">14</td><td><span class="swmini" style="background:var(--active)"></span>+ 1px rgba(76,141,255,.4) · glow 0 0 24px rgba(76,141,255,.18)</td></tr>
+            <tr><td>Outer · <b>paused</b></td><td class="px">168 × 112</td><td class="px">14</td><td><span class="swmini" style="background:var(--paused)"></span>+ 1px rgba(242,178,60,.4) · glow 0 0 18px rgba(242,178,60,.15)</td></tr>
+            <tr><td>Capture button</td><td class="px">122 × 40</td><td class="px">9</td><td>linear #2B3A55 → #1D2941 · label 12 px / 600</td></tr>
+            <tr><td>Capture dot (teal mark)</td><td class="px">12 × 12</td><td class="px">50%</td><td><span class="swmini" style="background:linear-gradient(135deg,#6EE7DE,#0F8F86)"></span>radial teal · soft glow 0 0 8px #2FD4C180</td></tr>
+            <tr><td>Crop button</td><td class="px">36 × 40</td><td class="px">9</td><td>#1D2941 · hover #263456</td></tr>
+            <tr><td>Pause mini</td><td class="px">48 × 28</td><td class="px">7</td><td><span class="swmini" style="background:var(--paused)"></span>rgba(242,178,60,.14) · border .3 · text #F2B23C</td></tr>
+            <tr><td>Stop mini</td><td class="px">48 × 28</td><td class="px">7</td><td><span class="swmini" style="background:var(--fail)"></span>rgba(242,85,106,.14) · border .3 · text #F2556A</td></tr>
+            <tr><td>Finish mini</td><td class="px">36 × 28</td><td class="px">7</td><td><span class="swmini" style="background:var(--pass)"></span>rgba(61,209,127,.14) · border .3 · text #3DD17F</td></tr>
+            <tr><td>Context label</td><td class="px">auto × 14</td><td>—</td><td>mono 10 px · color #6E7B93 · active case in #A7B3C7</td></tr>
+            <tr><td>Inner padding</td><td class="px">10</td><td>—</td><td>10 px on all sides · 8 px between rows</td></tr>
+            <tr><td>Drop shadow</td><td colspan="3">0 18px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="group-label">Context menu · 3-dot</div>
+        <div class="ctxmenu">
+          <div class="item">Capture <span class="kbd">PrtSc</span></div>
+          <div class="item">Capture with crop <span class="kbd">Ctrl+Shift+C</span></div>
+          <div class="item">Add to current step <span class="kbd">Ctrl+A</span></div>
+          <div class="item">Add cropped to current step</div>
+          <div class="sep"></div>
+          <div class="item">New batch run…</div>
+          <div class="item">Open workspace</div>
+          <div class="item">Open output folder</div>
+          <div class="sep"></div>
+          <div class="item" style="color:var(--paused)">Pause batch</div>
+          <div class="item" style="color:var(--fail)">Stop current case</div>
+          <div class="item" style="color:var(--pass)">Finish case</div>
+          <div class="item" style="color:var(--pass)">Finish batch</div>
+          <div class="sep"></div>
+          <div class="item">Settings…</div>
+          <div class="item" style="color:var(--text-muted)">Exit</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Case list states -->
+  <section id="cases">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Case list · status design</h2></div>
+    <p class="sec-sub">Every row is the same shape. Status is communicated by three stacked signals: a 3-px left accent bar (the cheapest peripheral cue), a muted text-color shift, and a small uppercase badge in the mono family. Active is the only state that shifts the full row background — testers should feel it.</p>
+
+    <table>
+      <thead><tr><th>Status</th><th>Bg tint</th><th>Left accent</th><th>Text</th><th>Badge</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><b>PENDING</b></td><td>#1F2A3D (surface)</td><td>#6E7B93 @ 45% · 3px</td><td>#E6ECF5 · sub #6E7B93</td><td>rgba(110,123,147,.18) / #6E7B93</td><td>Default queued state. Minimal signal.</td></tr>
+        <tr><td><b>ACTIVE</b></td><td>linear-gradient 90° rgba(76,141,255,.18) → rgba(76,141,255,.04)</td><td>#4C8DFF · 3px · glow 10px</td><td>#E6ECF5 bold</td><td>rgba(76,141,255,.2) / #4C8DFF</td><td>Status pill on the right pulses at 1.6s cadence.</td></tr>
+        <tr><td><b>PASS</b></td><td>#1F2A3D</td><td>#3DD17F · 3px</td><td>#E6ECF5 · sub muted</td><td>rgba(61,209,127,.14) / #3DD17F</td><td>Keep the row quiet — pass is the baseline goal, not a celebration.</td></tr>
+        <tr><td><b>FAIL</b></td><td>#1F2A3D</td><td>#F2556A · 3px</td><td>#E6ECF5 · bug ref in #F2556A</td><td>rgba(242,85,106,.16) / #F2556A</td><td>Sub-line reads e.g. "3 steps · bug JIRA-209".</td></tr>
+        <tr><td><b>SKIP</b></td><td>#1F2A3D</td><td>#6E7B93 @ 35% · 3px</td><td>name strikethrough · muted</td><td>rgba(110,123,147,.15) / #A7B3C7</td><td>Lowest visual weight — out-of-scope should recede.</td></tr>
+        <tr><td><b>BLOCKED</b></td><td>#1F2A3D</td><td>#B58BFF · 3px</td><td>#E6ECF5 · reason in #A7B3C7</td><td>rgba(181,139,255,.14) / #B58BFF</td><td>Violet separates it from red — blocked ≠ failed.</td></tr>
+        <tr><td><b>PAUSED</b></td><td>#1F2A3D</td><td>#F2B23C · 3px</td><td>#E6ECF5 · elapsed in #F2B23C</td><td>rgba(242,178,60,.14) / #F2B23C</td><td>Amber only appears on paused cases and the pause mini-button.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 07 · Chip editor -->
+  <section id="chips">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Chip editor · Build / Env / Title</h2></div>
+    <p class="sec-sub">The old 2×2 grid of "Build / Env / Title / Tester" cards chews 180 px of vertical space. Replace with inline chips in the run header. Click → inline QLineEdit with a focus ring. Escape or blur confirms. Empty chips render with italic "click to set" placeholder and full 1-px border so they remain discoverable.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="group-label">States (left to right)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;padding:16px;background:var(--bg-1);border-radius:10px;border:1px solid var(--border-subtle)">
+          <span class="chip editable"><span class="k">Build</span><span class="v">2026.4.3-rc2</span></span>
+          <span class="chip editable empty"><span class="k">Env</span><span class="v">click to set</span></span>
+          <span class="chip editable" style="border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(76,141,255,0.18);background:var(--surface-2)">
+            <span class="k">Title</span>
+            <span class="v" style="border-bottom:1px solid var(--border-focus);padding-bottom:1px">Login Regression|</span>
+          </span>
+          <span class="chip editable" style="opacity:0.5"><span class="k">Tester</span><span class="v">—</span></span>
+        </div>
+        <div style="margin-top:10px;color:var(--text-muted);font-size:12px;line-height:1.6">
+          1. <b>Filled</b> · default, hover lightens border to focus-blue.<br/>
+          2. <b>Empty</b> · italic placeholder, same chrome so the hitbox is obvious.<br/>
+          3. <b>Editing</b> · becomes a QLineEdit, accent focus ring, underline caret.<br/>
+          4. <b>Locked</b> · greyed at 50%, used when run is finished/exported.
+        </div>
+      </div>
+      <div>
+        <div class="group-label">Sizing</div>
+        <table>
+          <tr><td>Height</td><td class="px">26 px</td></tr>
+          <tr><td>Padding</td><td class="px">4 × 9</td></tr>
+          <tr><td>Radius</td><td class="px">6 px</td></tr>
+          <tr><td>Gap between chips</td><td class="px">6 px</td></tr>
+          <tr><td>Key (k) font</td><td><span class="mono">mono 10.5 px · upper · #6E7B93</span></td></tr>
+          <tr><td>Value (v) font</td><td><span class="mono">sans 11.5 px · 500 · #E6ECF5</span></td></tr>
+          <tr><td>Focus ring</td><td>0 0 0 3 px rgba(76,141,255,.18)</td></tr>
+          <tr><td>Max value width</td><td class="px">160 px · ellipsize</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · Dialogs -->
+  <section id="dialogs">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Dialogs</h2></div>
+    <p class="sec-sub">All dialogs share one frame: 12-px radius, 1-px border-subtle, header / body / footer bands. Primary action always bottom-right; destructive actions in danger red. The batch wizard replaces its "Next / Cancel" with "Back / Next" on step 2+ and shows a 2-dot step indicator in the header.</p>
+
+    <div class="mock-wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;justify-items:center">
+
+      <div>
+        <div style="color:var(--text-muted);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:12px;font-family:var(--mono);text-align:center">What next?</div>
+        <div class="dialog">
+          <div class="dhead"><div class="dtitle"><div class="titlebar" style="display:inline-flex;height:auto;border:0;padding:0;background:transparent"><div class="logo"></div></div> What next?</div><span class="x">✕</span></div>
+          <div class="body">
+            <div style="color:var(--text);font-size:13px">Your screenshot is saved. Pick the simplest path.</div>
+            <button class="btn primary" style="justify-content:flex-start;padding:14px;height:auto;flex-direction:column;align-items:flex-start;gap:4px">
+              <span>Use this for one test case</span>
+              <span style="font-weight:400;color:rgba(255,255,255,0.75);font-size:11.5px">Best for a quick, one-off proof. You'll enter only the case name.</span>
+            </button>
+            <button class="btn" style="justify-content:flex-start;padding:14px;height:auto;flex-direction:column;align-items:flex-start;gap:4px;text-align:left">
+              <span style="font-weight:600">Start a whole Jira run</span>
+              <span style="font-weight:400;color:var(--text-2);font-size:11.5px">Create a run and add multiple test cases.</span>
+            </button>
+            <button class="btn ghost" style="justify-content:flex-start;padding:14px;height:auto;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--border-subtle)">
+              <span style="font-weight:600">Save &amp; decide later</span>
+              <span style="font-weight:400;color:var(--text-muted);font-size:11.5px">The shot stays in the inbox.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="color:var(--text-muted);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:12px;font-family:var(--mono);text-align:center">New batch run · step 1</div>
+        <div class="dialog" style="width:500px">
+          <div class="dhead">
+            <div class="dtitle"><span class="x" style="margin-right:6px">←</span> New batch run</div>
+            <div style="display:flex;gap:6px;align-items:center"><span style="width:16px;height:4px;border-radius:2px;background:var(--accent)"></span><span style="width:16px;height:4px;border-radius:2px;background:var(--border)"></span><span class="x">✕</span></div>
+          </div>
+          <div class="body">
+            <div style="font-size:12px;color:var(--text-2)">Shared metadata for this test run. These values apply to every case.</div>
+            <div class="field"><label>Jira ID <span class="req">*</span></label><div class="input focus">JIRA-184</div></div>
+            <div class="field"><label>Jira title</label><div class="input"><span class="ph">e.g. User Login Regression</span></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="field"><label>Build</label><div class="input">2026.4.3-rc2</div></div>
+              <div class="field"><label>Environment</label><div class="input">UAT <span style="margin-left:auto;color:var(--text-muted)">▾</span></div></div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);margin-top:4px"><span style="width:14px;height:14px;border:1.5px solid var(--border);border-radius:3px;display:inline-block"></span>Remember these as defaults</label>
+          </div>
+          <div class="footer">
+            <button class="btn ghost">Cancel</button>
+            <button class="btn primary">Next →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 09 · Full QSS -->
+  <section id="qss">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Full QSS · theme.qss</h2></div>
+    <p class="sec-sub">Paste into <code style="font-family:var(--mono)">theme.qss</code> and load with <code style="font-family:var(--mono)">app.setStyleSheet(Path("theme.qss").read_text())</code>. Uses Qt's limited CSS subset — no CSS variables, no <code style="font-family:var(--mono)">calc()</code>; colors are inlined for Qt compatibility. Object names (<code style="font-family:var(--mono)">setObjectName</code>) drive variants: <code style="font-family:var(--mono)">primary</code>, <code style="font-family:var(--mono)">success</code>, <code style="font-family:var(--mono)">danger</code>, <code style="font-family:var(--mono)">heading</code>, <code style="font-family:var(--mono)">muted</code>, <code style="font-family:var(--mono)">caseActive</code>, etc.</p>
+
+    <div class="code-toolbar"><span class="lbl">theme.qss</span><button class="copy" data-copy="qss-block">Copy</button></div>
+    <pre class="code" id="qss-block"></pre>
+  </section>
+
+  <!-- 10 · Layout changes -->
+  <section id="changes">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Layout changes vs. current build</h2></div>
+    <p class="sec-sub">Mapped against your screenshots. Each item names the widget and the restructure needed in the Python layout code.</p>
+
+    <div class="callout">
+      <span class="kind remove">REMOVE</span>
+      <div class="body">The 2×2 card grid currently holding <code>Title</code>, <code>Build</code>, and <code>Env</code> at the top of the left panel. Total vertical cost is ~180 px and the cards duplicate label + value without giving testers a way to edit inline.</div>
+    </div>
+    <div class="callout">
+      <span class="kind add">REPLACE WITH</span>
+      <div class="body">A <code>ChipEditorBar</code> widget living inside a new <code>RunHeader</code> card at the top of the left panel. Chips: Build, Env, Module, Tester. Title becomes the run's <code>QLabel</code> heading with the Jira ID as a colored badge next to it.</div>
+    </div>
+    <div class="callout">
+      <span class="kind move">MOVE</span>
+      <div class="body"><code>New Batch Run</code> and <code>Export…</code> buttons from the bottom of the left panel → keep in the same place but promote them to the new <code>.footer-bar</code> styling (full-width, bordered top).</div>
+    </div>
+    <div class="callout">
+      <span class="kind move">MOVE</span>
+      <div class="body">The right-pane action row (<code>Capture · Pass · Fail · Skip · Start Next Block</code>) from an inline <code>QHBoxLayout</code> → a persistent <code>Toolbar</code> widget with a 1-px bottom border and a flex spacer between capture buttons (left group) and verdict buttons (right group).</div>
+    </div>
+    <div class="callout">
+      <span class="kind add">ADD</span>
+      <div class="body"><code>StatusPill</code> component in the <code>TC_Header</code> band (right of the case name) — pulse-animated when status is <code>IN_PROGRESS</code>, static otherwise. Drives off the existing case status enum.</div>
+    </div>
+    <div class="callout">
+      <span class="kind add">ADD</span>
+      <div class="body"><code>StepCard</code> component for the evidence feed. Each step is a bordered panel with: step number (mono), title, optional note, and a thumbnail row. <code>.current</code> variant lights up the top border in accent blue.</div>
+    </div>
+    <div class="callout">
+      <span class="kind move">RESTYLE</span>
+      <div class="body">Floating widget shell — swap the solid grey background for the rgba(14,21,32,0.88) + 1-px inner highlight. State colors drive the outer glow (unchanged logic, new stylesheet hook: <code>setProperty("state", "active"|"paused"|"idle")</code> + <code>style().unpolish/polish</code>).</div>
+    </div>
+    <div class="callout">
+      <span class="kind add">ADD</span>
+      <div class="body">Global <code>object-name</code> conventions so QSS can target variants without inheritance gymnastics: buttons → <code>primary</code>/<code>success</code>/<code>danger</code>; labels → <code>heading</code>/<code>muted</code>/<code>badgePass</code>/<code>badgeFail</code>/etc.; list items → <code>caseActive</code>/<code>casePending</code>/… mirroring the status enum lowercased.</div>
+    </div>
+  </section>
+
+</div>
+
+<script type="application/json" id="tokens-data">
+{
+  "background": { "primary": "#0E1520", "secondary": "#131B2A", "tertiary": "#1A2435" },
+  "surface":    { "default": "#1F2A3D", "raised": "#24314A" },
+  "border":     { "default": "#2A3752", "subtle": "#1F2A40", "focus": "#4C8DFF" },
+  "text":       { "primary": "#E6ECF5", "secondary": "#A7B3C7", "muted": "#6E7B93" },
+  "accent":     { "default": "#4C8DFF", "hover": "#6EA3FF", "mark": "#2FD4C1" },
+  "status":     {
+    "pass":    "#3DD17F",
+    "fail":    "#F2556A",
+    "active":  "#4C8DFF",
+    "pending": "#6E7B93",
+    "paused":  "#F2B23C",
+    "blocked": "#B58BFF"
+  },
+  "typography": {
+    "fontSans": "Segoe UI Variable, Segoe UI, Inter, system-ui, sans-serif",
+    "fontMono": "JetBrains Mono, Cascadia Mono, Consolas, monospace",
+    "sizes":   { "title": 14, "h1": 18, "section": 13, "body": 13, "label": 11.5, "badge": 10, "mono": 11.5 },
+    "weights": { "regular": 400, "medium": 500, "semibold": 600 }
+  },
+  "spacing": { "base": 4, "scale": [4, 8, 12, 16, 20, 24, 32, 40] },
+  "radius":  { "input": 6, "button": 7, "chip": 6, "panel": 10, "dialog": 12, "floatingWidget": 14 }
+}
+</script>
+
+<script>
+  // ── Swatches ────────────────────────────────────────────────────────
+  const TOKENS = JSON.parse(document.getElementById('tokens-data').textContent);
+
+  const groups = [
+    { id: 'sw-bg', items: [
+      ['Background / Primary', TOKENS.background.primary, 'App bg, splitter handle recesses'],
+      ['Background / Secondary', TOKENS.background.secondary, 'Left pane, titlebar, dialog chrome'],
+      ['Background / Tertiary', TOKENS.background.tertiary, 'Nested regions, input fills when darker needed'],
+      ['Surface / Default', TOKENS.surface.default, 'Cards, list items, chips'],
+      ['Surface / Raised', TOKENS.surface.raised, 'Hover states, active chip bg'],
+    ]},
+    { id: 'sw-border', items: [
+      ['Border / Default', TOKENS.border.default, '1-px outlines on inputs, buttons, tables'],
+      ['Border / Subtle', TOKENS.border.subtle, 'Dividers between list items, section rules'],
+      ['Border / Focus', TOKENS.border.focus, 'Focus ring, active case outline'],
+    ]},
+    { id: 'sw-text', items: [
+      ['Text / Primary', TOKENS.text.primary, 'Headings, case names, values'],
+      ['Text / Secondary', TOKENS.text.secondary, 'Sub-labels, notes, toolbar chrome'],
+      ['Text / Muted', TOKENS.text.muted, 'Mono metadata, placeholders'],
+    ]},
+    { id: 'sw-accent', items: [
+      ['Accent / Default', TOKENS.accent.default, 'Primary buttons, active state, focus'],
+      ['Accent / Hover', TOKENS.accent.hover, 'Primary button hover'],
+      ['Accent / Mark', TOKENS.accent.mark, 'Capture dot, Snapitty icon inflection'],
+    ]},
+    { id: 'sw-status', items: [
+      ['Pass', TOKENS.status.pass, 'Pass badge, success buttons, case accent'],
+      ['Fail', TOKENS.status.fail, 'Fail badge, danger buttons, bug refs'],
+      ['Active', TOKENS.status.active, 'In-progress case, status pill, active glow'],
+      ['Pending', TOKENS.status.pending, 'Queued cases, skip, empty chip'],
+      ['Paused', TOKENS.status.paused, 'Paused case, pause button, batch-paused glow'],
+      ['Blocked', TOKENS.status.blocked, 'Blocked cases, dependency-wait banners'],
+    ]},
+  ];
+  for (const g of groups) {
+    const host = document.getElementById(g.id);
+    host.innerHTML = g.items.map(([name, hex, usage]) => `
+      <div class="swatch">
+        <div class="chip" style="background:${hex}"></div>
+        <div class="meta">
+          <div class="name">${name}</div>
+          <div class="hex">${hex.toUpperCase()}</div>
+          <div class="usage">${usage}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Spacing scale bars ─────────────────────────────────────────────
+  const spaceEl = document.getElementById('space-scale');
+  spaceEl.innerHTML = TOKENS.spacing.scale.map((n, i) => `
+    <div class="spacing-row">
+      <span class="name">space-${i + 1}</span>
+      <div class="bar" style="width:${n * 4}px"></div>
+      <span class="px">${n} px</span>
+    </div>
+  `).join('');
+
+  const radiiEl = document.getElementById('radii');
+  radiiEl.innerHTML = Object.entries(TOKENS.radius).map(([k, v]) => `
+    <div class="radius-tile">
+      <div class="preview" style="border-radius:${v}px"></div>
+      <div class="name">${k}</div>
+      <div class="px">${v} px</div>
+    </div>
+  `).join('');
+
+  // ── JSON block ─────────────────────────────────────────────────────
+  document.getElementById('json-tokens').textContent = JSON.stringify(TOKENS, null, 2);
+
+  // ── QSS block ──────────────────────────────────────────────────────
+  const QSS = `/* ============================================================
+ * Snapitty · theme.qss
+ * Dark theme (primary). Base unit = 4px.
+ * ============================================================ */
+
+/* ---------- Window & dialog chrome ---------- */
+QMainWindow, QDialog {
+    background: #0E1520;
+    color: #E6ECF5;
+    font-family: "Segoe UI Variable", "Segoe UI", "Inter", sans-serif;
+    font-size: 13px;
+}
+QDialog { background: #131B2A; }
+QWidget { color: #E6ECF5; }
+
+/* ---------- Labels / typographic variants ---------- */
+QLabel                       { color: #E6ECF5; }
+QLabel#heading               { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+QLabel#sectionLabel          { font-size: 11px; font-weight: 500; color: #6E7B93;
+                               letter-spacing: 2px; text-transform: uppercase;
+                               font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+QLabel#muted                 { color: #A7B3C7; }
+QLabel#monoMeta              { font-family: "JetBrains Mono", Consolas, monospace;
+                               font-size: 11px; color: #6E7B93; letter-spacing: 0.5px; }
+QLabel#jiraBadge             { color: #4C8DFF; background: rgba(76,141,255,0.12);
+                               border: 1px solid rgba(76,141,255,0.28);
+                               padding: 1px 7px; border-radius: 5px;
+                               font-family: "JetBrains Mono", Consolas, monospace;
+                               font-size: 11px; font-weight: 500; }
+QLabel#statusPill            { color: #4C8DFF; background: rgba(76,141,255,0.15);
+                               border: 1px solid rgba(76,141,255,0.35);
+                               padding: 3px 10px; border-radius: 11px;
+                               font-family: "JetBrains Mono", Consolas, monospace;
+                               font-size: 10px; font-weight: 500; letter-spacing: 1.4px; }
+
+/* Status-pill variants set via setObjectName */
+QLabel#statusPill[state="pass"]   { color: #3DD17F; background: rgba(61,209,127,0.12); border-color: rgba(61,209,127,0.35); }
+QLabel#statusPill[state="fail"]   { color: #F2556A; background: rgba(242,85,106,0.12); border-color: rgba(242,85,106,0.35); }
+QLabel#statusPill[state="paused"] { color: #F2B23C; background: rgba(242,178,60,0.12); border-color: rgba(242,178,60,0.35); }
+QLabel#statusPill[state="blocked"]{ color: #B58BFF; background: rgba(181,139,255,0.12); border-color: rgba(181,139,255,0.35); }
+
+/* ---------- Buttons ---------- */
+QPushButton {
+    background: #1F2A3D;
+    color: #E6ECF5;
+    border: 1px solid #2A3752;
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 500;
+    min-height: 18px;
+}
+QPushButton:hover  { background: #24314A; border-color: #4C8DFF; }
+QPushButton:pressed{ background: #1A2435; }
+QPushButton:disabled { color: #6E7B93; background: #1A2435; border-color: #1F2A40; }
+QPushButton:focus  { outline: none; border-color: #4C8DFF; }
+
+QPushButton#primary {
+    background: #4C8DFF; color: #FFFFFF; border: 1px solid #4C8DFF;
+}
+QPushButton#primary:hover   { background: #6EA3FF; border-color: #6EA3FF; }
+QPushButton#primary:pressed { background: #3B7BE8; }
+
+QPushButton#success {
+    background: transparent; color: #3DD17F; border: 1px solid rgba(61,209,127,0.4);
+}
+QPushButton#success:hover { background: rgba(61,209,127,0.12); border-color: #3DD17F; }
+
+QPushButton#danger {
+    background: transparent; color: #F2556A; border: 1px solid rgba(242,85,106,0.4);
+}
+QPushButton#danger:hover { background: rgba(242,85,106,0.12); border-color: #F2556A; }
+
+QPushButton#ghost {
+    background: transparent; color: #A7B3C7; border: 1px solid transparent;
+}
+QPushButton#ghost:hover { background: #1F2A3D; color: #E6ECF5; }
+
+/* ---------- Inputs ---------- */
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit {
+    background: #0E1520;
+    color: #E6ECF5;
+    border: 1px solid #2A3752;
+    border-radius: 6px;
+    padding: 6px 10px;
+    selection-background-color: rgba(76,141,255,0.35);
+    selection-color: #FFFFFF;
+    font-size: 13px;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QPlainTextEdit:focus, QTextEdit:focus {
+    border-color: #4C8DFF;
+}
+QLineEdit:disabled, QComboBox:disabled { color: #6E7B93; background: #131B2A; }
+QLineEdit[placeholderText] { color: #6E7B93; }
+
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox::down-arrow { image: none; border-left: 4px solid transparent;
+                        border-right: 4px solid transparent;
+                        border-top: 5px solid #A7B3C7; margin-right: 8px; }
+QComboBox QAbstractItemView {
+    background: #131B2A; border: 1px solid #2A3752; border-radius: 8px;
+    padding: 4px; outline: 0;
+    selection-background-color: #4C8DFF; selection-color: #FFFFFF;
+}
+
+/* ---------- List widget / case list ---------- */
+QListWidget {
+    background: #0E1520;
+    border: none; outline: 0;
+    padding: 4px 8px;
+}
+QListWidget::item {
+    background: #1F2A3D;
+    border: 1px solid #1F2A40;
+    border-left: 3px solid #6E7B93;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 2px 0;
+    color: #E6ECF5;
+}
+QListWidget::item:hover { background: #24314A; }
+QListWidget::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 rgba(76,141,255,0.18),
+                                stop:1 rgba(76,141,255,0.04));
+    border: 1px solid rgba(76,141,255,0.45);
+    border-left: 3px solid #4C8DFF;
+    color: #E6ECF5;
+}
+
+/* Status variants — set via item.setData(Qt.UserRole, "pass") + a custom
+   item delegate, OR apply setProperty on a QWidget-in-item approach. */
+QListWidget::item[caseStatus="pending"] { border-left-color: #6E7B93; }
+QListWidget::item[caseStatus="active"]  { border-left-color: #4C8DFF; }
+QListWidget::item[caseStatus="pass"]    { border-left-color: #3DD17F; }
+QListWidget::item[caseStatus="fail"]    { border-left-color: #F2556A; }
+QListWidget::item[caseStatus="skip"]    { border-left-color: #6E7B93; color: #A7B3C7; }
+QListWidget::item[caseStatus="blocked"] { border-left-color: #B58BFF; }
+QListWidget::item[caseStatus="paused"]  { border-left-color: #F2B23C; }
+
+/* ---------- Tabs ---------- */
+QTabWidget::pane { border: 1px solid #1F2A40; border-radius: 10px; top: -1px; }
+QTabBar::tab {
+    background: transparent; color: #A7B3C7;
+    padding: 8px 16px; margin-right: 2px;
+    border: 1px solid transparent; border-bottom: none;
+    border-top-left-radius: 8px; border-top-right-radius: 8px;
+    font-size: 12px; font-weight: 500;
+}
+QTabBar::tab:hover    { color: #E6ECF5; }
+QTabBar::tab:selected { color: #E6ECF5; background: #1F2A3D; border-color: #1F2A40; }
+
+/* ---------- Checkbox / Radio ---------- */
+QCheckBox, QRadioButton { color: #E6ECF5; spacing: 8px; font-size: 12px; }
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 14px; height: 14px;
+    background: #0E1520; border: 1.5px solid #2A3752;
+}
+QCheckBox::indicator { border-radius: 3px; }
+QRadioButton::indicator { border-radius: 7px; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: #4C8DFF; }
+QCheckBox::indicator:checked {
+    background: #4C8DFF; border-color: #4C8DFF;
+    image: url(:/icons/check.svg);  /* 10px white checkmark */
+}
+QRadioButton::indicator:checked {
+    background: #4C8DFF; border-color: #4C8DFF;
+}
+
+/* ---------- Slider ---------- */
+QSlider::groove:horizontal {
+    height: 4px; background: #1F2A3D; border-radius: 2px;
+}
+QSlider::sub-page:horizontal { background: #4C8DFF; border-radius: 2px; }
+QSlider::handle:horizontal {
+    width: 14px; height: 14px; margin: -6px 0;
+    background: #E6ECF5; border-radius: 7px;
+    border: 2px solid #4C8DFF;
+}
+QSlider::handle:horizontal:hover { background: #FFFFFF; }
+
+/* ---------- Progress ---------- */
+QProgressBar {
+    background: #1F2A3D; border: 1px solid #2A3752; border-radius: 6px;
+    height: 12px; text-align: center; color: #A7B3C7; font-size: 10px;
+}
+QProgressBar::chunk {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #4C8DFF, stop:1 #2FD4C1);
+    border-radius: 5px;
+}
+
+/* ---------- Status bar ---------- */
+QStatusBar {
+    background: #131B2A; color: #A7B3C7;
+    border-top: 1px solid #1F2A40;
+    font-size: 11px;
+}
+QStatusBar::item { border: none; }
+
+/* ---------- Menus (floating widget context menu + app menus) ---------- */
+QMenu {
+    background: #131B2A;
+    border: 1px solid #2A3752; border-radius: 10px;
+    padding: 6px;
+    color: #E6ECF5;
+    font-size: 12px;
+}
+QMenu::item {
+    padding: 7px 14px; border-radius: 6px;
+    margin: 1px 2px; min-width: 220px;
+}
+QMenu::item:selected { background: #4C8DFF; color: #FFFFFF; }
+QMenu::item:disabled { color: #6E7B93; }
+QMenu::separator {
+    height: 1px; background: rgba(255,255,255,0.08);
+    margin: 6px 4px;
+}
+QMenu::icon { padding-left: 6px; }
+
+/* ---------- Splitter ---------- */
+QSplitter::handle {
+    background: transparent;
+}
+QSplitter::handle:horizontal { width: 1px; background: #1F2A40; }
+QSplitter::handle:vertical   { height: 1px; background: #1F2A40; }
+QSplitter::handle:hover      { background: #4C8DFF; }
+
+/* ---------- Scrollbars ---------- */
+QScrollBar:vertical {
+    background: transparent; width: 10px; margin: 4px 2px; border: none;
+}
+QScrollBar::handle:vertical {
+    background: #2A3752; min-height: 32px; border-radius: 4px;
+}
+QScrollBar::handle:vertical:hover { background: #3B4D70; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+
+QScrollBar:horizontal {
+    background: transparent; height: 10px; margin: 2px 4px; border: none;
+}
+QScrollBar::handle:horizontal {
+    background: #2A3752; min-width: 32px; border-radius: 4px;
+}
+QScrollBar::handle:horizontal:hover { background: #3B4D70; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
+
+/* ---------- Tooltips ---------- */
+QToolTip {
+    background: #0E1520;
+    color: #E6ECF5;
+    border: 1px solid #2A3752;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+/* ---------- Floating widget (QWidget#floatingWidget) ---------- */
+QWidget#floatingWidget {
+    background: rgba(14, 21, 32, 0.92);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+}
+QWidget#floatingWidget[state="active"] {
+    border: 1px solid rgba(76,141,255,0.4);
+}
+QWidget#floatingWidget[state="paused"] {
+    border: 1px solid rgba(242,178,60,0.4);
+}
+QPushButton#fwCapture {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2B3A55, stop:1 #1D2941);
+    color: #E6ECF5; border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 9px; padding: 0; font-size: 12px; font-weight: 600;
+    min-height: 40px;
+}
+QPushButton#fwCapture:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #324263, stop:1 #212F4B);
+}
+QPushButton#fwCrop {
+    background: #1D2941; color: #A7B3C7;
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 9px;
+    min-height: 40px; max-width: 36px; min-width: 36px;
+}
+QPushButton#fwCrop:hover { background: #263456; color: #E6ECF5; }
+
+QPushButton#fwPause {
+    background: rgba(242,178,60,0.14); color: #F2B23C;
+    border: 1px solid rgba(242,178,60,0.3); border-radius: 7px;
+    min-height: 28px; font-size: 11px; font-weight: 500;
+}
+QPushButton#fwPause:hover { background: rgba(242,178,60,0.22); }
+QPushButton#fwStop {
+    background: rgba(242,85,106,0.14); color: #F2556A;
+    border: 1px solid rgba(242,85,106,0.3); border-radius: 7px;
+    min-height: 28px; font-size: 11px; font-weight: 500;
+}
+QPushButton#fwStop:hover { background: rgba(242,85,106,0.22); }
+QPushButton#fwFinish {
+    background: rgba(61,209,127,0.14); color: #3DD17F;
+    border: 1px solid rgba(61,209,127,0.3); border-radius: 7px;
+    min-height: 28px; font-size: 11px; font-weight: 500;
+    max-width: 36px; min-width: 36px;
+}
+QPushButton#fwFinish:hover { background: rgba(61,209,127,0.22); }
+
+QLabel#fwContext {
+    color: #6E7B93; font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 10px; letter-spacing: 0.5px;
+}
+`;
+  document.getElementById('qss-block').textContent = QSS;
+
+  // ── Copy buttons ──────────────────────────────────────────────────
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', () => {
+      const id = b.dataset.copy;
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const prev = b.textContent;
+        b.textContent = 'Copied ✓';
+        b.classList.add('ok');
+        setTimeout(() => { b.textContent = prev; b.classList.remove('ok'); }, 1400);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from src.ui.main_window import MainWindow; print\\('main_window OK'\\)\")"
+    ]
+  }
+}

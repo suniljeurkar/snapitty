@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Snapitty — App Icon Explorations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #f0eee9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  #root { height: 100%; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+<template id="__bundler_thumbnail" data-bg-color="#0B2545">
+  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="t-bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#14407A"/>
+        <stop offset="100%" stop-color="#081D3F"/>
+      </linearGradient>
+      <radialGradient id="t-dot" cx="0.35" cy="0.3" r="0.9">
+        <stop offset="0%" stop-color="#6EE7DE"/>
+        <stop offset="55%" stop-color="#21C7B8"/>
+        <stop offset="100%" stop-color="#0F8F86"/>
+      </radialGradient>
+    </defs>
+    <rect x="0" y="0" width="512" height="512" rx="115" fill="url(#t-bg)"/>
+    <g fill="none" stroke="#EAF2FF" stroke-width="22" stroke-linecap="round">
+      <path d="M 96 156 L 96 104 Q 96 96 104 96 L 156 96"/>
+      <path d="M 356 96 L 408 96 Q 416 96 416 104 L 416 156"/>
+      <path d="M 416 356 L 416 408 Q 416 416 408 416 L 356 416"/>
+      <path d="M 156 416 L 104 416 Q 96 416 96 408 L 96 356"/>
+    </g>
+    <circle cx="256" cy="256" r="62" fill="url(#t-dot)"/>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>

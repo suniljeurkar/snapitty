@@ -1,0 +1,5 @@
+batch_key,execution_order,test_case_id,test_case_name,case_group,priority,preconditions,expected_result,tags,assignee,status,export_mode_override,case_title_prefix,folder_hint,estimate_minutes,enabled
+BATCH-2026-04-22-01,1,TC-001,Login with valid credentials,Smoke,High,User account is active,Home page loads successfully,login;smoke;critical,Sunil,Ready,split,Step,Authentication,5,Y
+BATCH-2026-04-22-01,2,TC-002,Validate ADS status moves to S,Regression,High,Kafka enabled and batch_direct enabled,ADS status updates correctly,ads;kafka;batch,Sunil,Ready,split,Step,ADS,7,Y
+BATCH-2026-04-22-01,3,TC-003,Validate duplicate order is not resent,Regression,High,Existing processed order available,Duplicate send is prevented,duplicate;orders;hvs,Sunil,Ready,combined,Step,Orders,8,Y
+BATCH-2026-04-22-01,4,TC-004,Legacy customer batch_direct only flow,Smoke,Medium,Kafka disabled for customer,Legacy path works without Kafka,legacy;batch_direct,Sunil,Draft,split,Step,Legacy,6,N

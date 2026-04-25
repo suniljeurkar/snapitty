@@ -1,0 +1,5 @@
+# All cross-platform deps
+-r requirements.txt
+
+# Windows-only: Win32 API (hotkeys, capture exclusion, registry)
+pywin32>=306

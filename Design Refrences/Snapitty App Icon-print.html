@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Snapitty — App Icon · Print</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --navy: #0B2545;
+    --ink: #0A1A33;
+    --paper: #ffffff;
+    --surface: #fbfaf7;
+    --line: rgba(10,26,51,0.10);
+    --muted: rgba(10,26,51,0.55);
+    --blue: #1E6FD9;
+    --mint: #EAF2FF;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 27.7cm; /* landscape A4 minus page margins */
+    min-height: 19cm;
+    margin: 0 auto;
+    padding: 1.2cm 1.4cm;
+    background: var(--paper);
+    break-after: page;
+    page-break-after: always;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+
+  .page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .wordmark {
+    font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink); font-weight: 600;
+  }
+  .wordmark span { color: var(--blue); }
+  .page-title {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Cover page */
+  .cover {
+    align-items: center; justify-content: center; text-align: center;
+    gap: 0;
+  }
+  .cover .eyebrow {
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-size: 64px; margin: 0; letter-spacing: -0.025em; font-weight: 600;
+  }
+  .cover h1 em { font-style: normal; color: var(--blue); }
+  .cover .sub {
+    font-size: 17px; color: var(--muted); margin-top: 14px; max-width: 560px;
+    line-height: 1.5; text-wrap: pretty;
+  }
+  .cover .icon-row {
+    display: flex; gap: 22px; align-items: center; justify-content: center;
+    margin-top: 46px;
+  }
+  .cover .icon-row .slot {
+    filter: drop-shadow(0 14px 28px rgba(10,26,51,0.22)) drop-shadow(0 3px 8px rgba(10,26,51,0.12));
+  }
+  .cover .meta {
+    position: absolute; bottom: 1.2cm; left: 1.4cm; right: 1.4cm;
+    display: flex; justify-content: space-between; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Concept page */
+  .concept {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px 28px;
+    flex: 1;
+    padding-top: 14px;
+  }
+
+  .concept .title-block {
+    grid-column: 1 / -1;
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .concept .idx {
+    font-size: 12px; color: var(--blue);
+    background: var(--mint); padding: 4px 10px; border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.12em;
+  }
+  .concept h2 {
+    font-size: 32px; margin: 0; letter-spacing: -0.02em; font-weight: 600;
+  }
+  .concept .rationale {
+    font-size: 13.5px; line-height: 1.55; color: rgba(10,26,51,0.75);
+    max-width: 60ch; text-wrap: pretty;
+    padding-left: 14px; border-left: 2px solid var(--line);
+    margin-top: 2px;
+  }
+
+  .hero-cell {
+    background:
+      radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f4f1ec 60%, #ebe7e0 100%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; min-height: 310px;
+  }
+  .hero-cell .shadow {
+    filter: drop-shadow(0 22px 40px rgba(10,26,51,0.22)) drop-shadow(0 4px 10px rgba(10,26,51,0.12));
+  }
+
+  .sidecol { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .panel-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-bottom: 10px;
+  }
+
+  .sizes { display: flex; align-items: flex-end; gap: 18px; }
+  .sizes .size-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sizes .tag {
+    font-size: 9.5px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .dock {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(245,245,240,0.85));
+    border-radius: 14px; border: 1px solid rgba(10,26,51,0.08);
+    box-shadow: 0 6px 18px rgba(10,26,51,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .dock .fake {
+    width: 34px; height: 34px; border-radius: 8px;
+    box-shadow: 0 1.5px 3px rgba(10,26,51,0.15);
+  }
+
+  .taskbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 5px 12px; background: rgba(32,40,56,0.95);
+    border-radius: 7px;
+  }
+  .taskbar .fake { width: 16px; height: 16px; border-radius: 3px; background: rgba(255,255,255,0.16); }
+  .taskbar .start { width: 14px; height: 14px; border-radius: 2px;
+    background: conic-gradient(from 0deg, #3B8CFF, #1E6FD9, #3B8CFF); }
+  .taskbar .search { flex: 1; max-width: 110px; height: 16px; border-radius: 8px; background: rgba(255,255,255,0.08); }
+  .taskbar .time { margin-left: auto; color: rgba(255,255,255,0.7); font-size: 9px; }
+
+  .concept-footer {
+    grid-column: 1 / -1;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: 10px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  /* Summary / scale-study page */
+  .summary .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    padding-top: 20px;
+  }
+  .summary .col {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 14px; padding: 14px 10px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface);
+  }
+  .summary .col .name {
+    font-size: 12px; font-weight: 600; color: var(--ink);
+    text-align: center; letter-spacing: -0.01em;
+  }
+  .summary .col .tiny {
+    font-size: 9.5px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .summary .col .scale-col {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+
+  @page { size: A4 landscape; margin: 0.6cm; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; width: 100%; min-height: auto; padding: 0.4cm 0.7cm; }
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="icons.jsx"></script>
+
+<script type="text/babel">
+const {
+  IconFrameShutter, IconSMark, IconAperturePage, IconCrosshair, IconStack,
+} = window;
+
+const VARIANTS = [
+  { id: 'A', Icon: IconFrameShutter, title: 'Frame + Shutter',
+    rationale: 'Camera-style focus brackets around a teal snap dot. Reads instantly as "capture region" — the clearest product metaphor. Holds up at every size from 512 down to 16.' },
+  { id: 'B', Icon: IconSMark, title: 'S-Mark · Stacked Cards',
+    rationale: 'Two offset window panels form an implicit S, with a teal check tucked into the front card. Skews wordmark-y — feels more like a named product than a generic utility.' },
+  { id: 'C', Icon: IconAperturePage, title: 'Aperture Page',
+    rationale: 'A document page with a lens aperture punched through it. Leans into the QA-evidence + Word export side of the product. Richer composition, still balanced.' },
+  { id: 'D', Icon: IconCrosshair, title: 'Crosshair Snap',
+    rationale: 'Minimalist capture reticle with a teal check core. The flattest of the set — most legible at 16–24px, which makes it the strongest taskbar/tray/favicon candidate.' },
+  { id: 'E', Icon: IconStack, title: 'Stacked Snaps',
+    rationale: 'A fanned pile of screenshot cards with a snap-check badge. Tells the full capture → organize → verify story, but is the densest composition; watch the 16px end.' },
+];
+
+const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+function Dock({ Icon }) {
+  return (
+    <div className="dock">
+      <div className="fake" style={{ background: 'linear-gradient(145deg, #E8A5A5, #E8A5A5cc)' }} />
+      <div className="fake" style={{ background: 'linear-gradient(145deg, #A5C8E8, #A5C8E8cc)' }} />
+      <div className="fake" style={{ background: 'linear-gradient(145deg, #B5E8A5, #B5E8A5cc)' }} />
+      <div style={{ filter: 'drop-shadow(0 2px 5px rgba(10,26,51,0.22))' }}>
+        <Icon size={44} />
+      </div>
+      <div className="fake" style={{ background: 'linear-gradient(145deg, #C8A5E8, #C8A5E8cc)' }} />
+      <div className="fake" style={{ background: 'linear-gradient(145deg, #E8D7A5, #E8D7A5cc)' }} />
+    </div>
+  );
+}
+
+function Taskbar({ Icon }) {
+  return (
+    <div className="taskbar">
+      <div className="start" />
+      <div className="search" />
+      <div className="fake" />
+      <div className="fake" />
+      <Icon size={18} />
+      <div className="fake" />
+      <div className="fake" />
+      <span className="time">10:24 · Thu</span>
+    </div>
+  );
+}
+
+function Cover() {
+  return (
+    <div className="page cover">
+      <div className="eyebrow">Snapitty · Brand Identity</div>
+      <h1>App icon <em>explorations</em></h1>
+      <div className="sub">Five directions for the Snapitty desktop utility — screenshot &amp; QA evidence capture, export to structured Word. Windows, macOS, web.</div>
+      <div className="icon-row">
+        {VARIANTS.map(v => (
+          <div key={v.id} className="slot"><v.Icon size={96} /></div>
+        ))}
+      </div>
+      <div className="meta">
+        <span>{today}</span>
+        <span>5 concepts · 1 summary</span>
+        <span>Page 1 / 7</span>
+      </div>
+    </div>
+  );
+}
+
+function ConceptPage({ v, idx }) {
+  return (
+    <div className="page concept-wrap">
+      <div className="page-header">
+        <div className="wordmark">Snap<span>itty</span></div>
+        <div className="page-title">Concept {v.id} · {idx + 2} / 7</div>
+      </div>
+      <div className="concept">
+        <div className="title-block">
+          <div className="idx">0{idx + 1} · CONCEPT {v.id}</div>
+          <h2>{v.title}</h2>
+        </div>
+
+        <div className="hero-cell">
+          <div className="shadow"><v.Icon size={300} /></div>
+        </div>
+
+        <div className="sidecol">
+          <div className="rationale">{v.rationale}</div>
+
+          <div className="panel">
+            <div className="panel-label">Size study · 128 / 64 / 32 / 16</div>
+            <div className="sizes">
+              {[128, 64, 32, 16].map(s => (
+                <div key={s} className="size-cell">
+                  <div style={{ filter: s >= 64 ? 'drop-shadow(0 3px 6px rgba(10,26,51,0.18))' : 'none' }}>
+                    <v.Icon size={s} />
+                  </div>
+                  <div className="tag">{s}px</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-label">macOS dock · 44px</div>
+            <Dock Icon={v.Icon} />
+          </div>
+
+          <div className="panel">
+            <div className="panel-label">Windows taskbar · 18px</div>
+            <Taskbar Icon={v.Icon} />
+          </div>
+        </div>
+
+        <div className="concept-footer">
+          <span>Snapitty · App Icon</span>
+          <span>Palette · Navy · Bright Blue · Teal · White</span>
+          <span>0{idx + 1} of 05</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Summary() {
+  return (
+    <div className="page summary">
+      <div className="page-header">
+        <div className="wordmark">Snap<span>itty</span></div>
+        <div className="page-title">Summary · Scale study · 7 / 7</div>
+      </div>
+      <div style={{ paddingTop: 14 }}>
+        <h2 style={{ fontSize: 28, margin: 0, letterSpacing: '-0.02em', fontWeight: 600 }}>
+          Five concepts, at every size
+        </h2>
+        <div style={{ color: 'var(--muted)', fontSize: 13, marginTop: 6, maxWidth: 680 }}>
+          Side-by-side scale comparison. Judge legibility at 16px and presence at 256px — these are the two sizes that decide a desktop icon.
+        </div>
+      </div>
+      <div className="grid">
+        {VARIANTS.map(v => (
+          <div key={v.id} className="col">
+            <div className="name">{v.title}</div>
+            <div className="tiny">Concept {v.id}</div>
+            <div className="scale-col">
+              {[160, 96, 56, 32, 16].map(s => (
+                <div key={s} style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                  filter: s >= 56 ? 'drop-shadow(0 6px 14px rgba(10,26,51,0.16))' : 'none',
+                }}>
+                  <v.Icon size={s} />
+                  <div className="tiny" style={{ fontSize: 8.5 }}>{s}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <React.Fragment>
+      <Cover />
+      {VARIANTS.map((v, i) => <ConceptPage key={v.id} v={v} idx={i} />)}
+      <Summary />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+// Auto-print once fonts + Babel + render have settled.
+(async () => {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch {}
+  await new Promise(r => setTimeout(r, 500));
+  window.print();
+})();
+</script>
+
+</body>
+</html>
